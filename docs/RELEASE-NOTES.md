@@ -1,4 +1,4 @@
-# Sera Relay 2.3.0-beta.4 for Windows and Mac
+# Sera Relay 2.3.0-beta.5 for Windows and Mac
 
 Read WhatsApp voice notes as text inside WhatsApp, transcribed on your own computer. Optionally publish a reviewed voice note, or a set of written messages, to your Sera workspace with its follow-up tasks in one step.
 
@@ -10,6 +10,11 @@ Read WhatsApp voice notes as text inside WhatsApp, transcribed on your own compu
 Chrome or Edge is required. Nothing else: FFmpeg is no longer needed. Updating keeps your transcripts, WhatsApp link, and Sera connection.
 
 ## New in this release
+
+- **Mac: Connect Sera works.** The Mac app could not verify Sera's security certificate, so **Save and check connection** always said "Sera did not confirm the request. Check the connection.", even with the right URL and token. The app now carries its own list of trusted certificates. To fix it, install this version over the old one. Your WhatsApp link and transcripts are kept. Windows was not affected.
+- Clearer Sera connection errors: a certificate problem and an unreachable server now each say what went wrong.
+
+## From 2.3.0-beta.4
 
 - **New installs can link WhatsApp again.** Since WhatsApp's mid-November update, a computer that is not linked yet opens a new login page. Sera Relay closed about 7 seconds after showing the QR code there, so phones said "Can't link new devices right now" or "Check your connection". It now stays open, refreshes the QR code when it expires, and finishes setup after the scan. Computers that were already linked were not affected.
 - The QR code is hidden whenever WhatsApp stops, so a code that no longer works is never shown.
