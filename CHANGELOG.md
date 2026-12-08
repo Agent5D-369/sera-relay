@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0-beta.5
+
+- Mac: **Connect Sera** works again. The Mac app could not verify Sera's security certificate, so every check ended with "Sera did not confirm the request. Check the connection." even with the right URL and token. The app now carries its own list of trusted certificates. Windows was not affected.
+- Clearer Sera connection errors: a certificate problem and an unreachable server now each say what went wrong.
+- The Mac release test now proves the app can open a secure connection on a Mac without the build machine's certificate files.
+
 ## 2.3.0-beta.4
 
 - New installs can link WhatsApp again. Since WhatsApp's mid-November update, a computer that is not linked yet opens a new login page, and Sera Relay closed about 7 seconds after showing the QR code. Phones then said "Can't link new devices right now" or "Check your connection". Sera Relay now stays open on that page, refreshes the QR code when it expires, and finishes setup after the scan. Computers that were already linked were not affected.
