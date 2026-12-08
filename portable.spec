@@ -12,13 +12,14 @@ runtime = root / 'build' / 'runtime-input'
 runtime.mkdir(parents=True, exist_ok=True)
 node_name = 'node' if mac else 'node.exe'
 shutil.copy2(shutil.which('node'), runtime / node_name)
-datas = collect_data_files('whisper') + collect_data_files('tiktoken') + copy_metadata('openai-whisper')
+# certifi's root list lets the Mac app verify Sera's HTTPS certificate.
+datas = collect_data_files('whisper') + collect_data_files('tiktoken') + collect_data_files('certifi') + copy_metadata('openai-whisper')
 datas += [(str(Path.home() / '.cache' / 'whisper' / 'small.pt'), 'models')]
 datas += [(str(root / 'assets' / 'sera-relay.ico'), 'assets')]
 # libsndfile (with Ogg/Opus) decodes voice notes, so no separate FFmpeg install is needed.
 binaries = [(str(runtime / node_name), 'runtime')] + collect_dynamic_libs('soundfile')
 datas += collect_data_files('soundfile')
-hidden = ['tiktoken_ext.openai_public', 'auto_app', 'soundfile'] + ([] if mac else ['app'])
+hidden = ['tiktoken_ext.openai_public', 'auto_app', 'soundfile', 'certifi'] + ([] if mac else ['app'])
 a = Analysis([str(root / 'desktop_entry.py')], pathex=[str(root)], binaries=binaries, datas=datas,
              hiddenimports=hidden,
              excludes=['tensorflow', 'matplotlib', 'IPython', 'jupyter', 'pytest', 'pandas', 'cv2', 'torchaudio', 'torchvision']

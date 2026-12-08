@@ -1,4 +1,5 @@
 process-audio-capture==1.0.0; sys_platform == "win32"
+certifi==2025.10.05
 psutil==7.2.2
 qrcode==8.2
 Pillow==13.0.0

@@ -33,6 +33,14 @@ def self_test():
     p = subprocess.run(['node', str(receiver / 'check-package.cjs'), str(receiver)], capture_output=True, creationflags=NO_WINDOW, timeout=90)
     if p.returncode: raise RuntimeError(p.stderr.decode(errors='replace').strip() or 'Receiver package check failed')
     result['receiver'] = p.stdout.decode(errors='replace').strip()
+    if '--https' in sys.argv:
+        # Prove the bundle can verify a real HTTPS certificate on its own, as the Sera connection must.
+        import socket
+        from sera_memory import tls_context
+        host = sys.argv[sys.argv.index('--https') + 1]
+        with socket.create_connection((host, 443), timeout=30) as sock:
+            with tls_context().wrap_socket(sock, server_hostname=host) as tls:
+                result['https'] = host + ' ' + tls.version()
     if '--audio' in sys.argv:
         result['transcript'] = model.transcribe(Path(sys.argv[sys.argv.index('--audio') + 1]))
     Path(sys.argv[sys.argv.index('--report') + 1]).write_text(json.dumps(result, indent=2), encoding='utf-8')
