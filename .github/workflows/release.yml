@@ -127,7 +127,8 @@ jobs:
           codesign --verify --deep --strict "$app"
           # Prove voice notes decode with no FFmpeg anywhere on PATH.
           clean_path="$(echo "$PATH" | tr ':' '\n' | while read -r d; do [ -n "$d" ] && [ ! -x "$d/ffmpeg" ] && echo "$d"; done | paste -sd: -)"
-          env -u VOICE_FFMPEG PATH="$clean_path" "$app/Contents/MacOS/SeraRelay" --self-test --audio "$PWD/build/note.ogg" --report "$PWD/build/self-test.json"
+          # Hide the build machine's certificate files, as on a user's Mac, so the HTTPS check proves the bundle's own roots work.
+          env -u VOICE_FFMPEG PATH="$clean_path" SSL_CERT_FILE=/nonexistent SSL_CERT_DIR=/nonexistent             "$app/Contents/MacOS/SeraRelay" --self-test --https github.com --audio "$PWD/build/note.ogg" --report "$PWD/build/self-test.json"
           cat build/self-test.json
           python - <<'EOF'
           import json
@@ -136,7 +137,26 @@ jobs:
           assert 'water report' in result['transcript'].lower(), result
           assert result['decoder'].startswith('libsndfile'), result
           assert result['platform'] == 'darwin', result
+          assert result['https'].startswith('github.com TLS'), result
           EOF
+          # Open the app the way a person does and wait for a visible window with the WhatsApp QR code.
+          open "$app"
+          state="$HOME/.whatsapp-transcriber/state.json"
+          for i in $(seq 1 90); do
+            grep -q '"Scan the QR code' "$state" 2>/dev/null && break
+            sleep 2
+          done
+          cat "$state" || true
+          cat "$HOME/.whatsapp-transcriber/receiver-error.txt" 2>/dev/null || true
+          python - "$state" <<'EOF'
+          import json, sys
+          state = json.load(open(sys.argv[1]))
+          assert state['connection'].startswith('Scan the QR code'), state
+          assert state['window'] == 'normal', state
+          EOF
+          osascript -e 'quit app "Sera Relay"' || true
+          sleep 5
+          pkill -f "Sera Relay.app/Contents/MacOS/SeraRelay" || true
           hdiutil attach dist/SeraRelay-macOS.dmg -nobrowse -mountpoint /tmp/sera-dmg
           test -d "/tmp/sera-dmg/Sera Relay.app" && test -L /tmp/sera-dmg/Applications
           hdiutil detach /tmp/sera-dmg

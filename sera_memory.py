@@ -3,6 +3,8 @@ import datetime
 import json
 import time
 import re
+import ssl
+import sys
 import threading
 import urllib.request
 import urllib.error
@@ -46,6 +48,18 @@ def supports_text(client):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
+
+
+def tls_context():
+    """A bundled Mac app has no usable OpenSSL CA file, so every HTTPS check fails; trust certifi's roots there too."""
+    context = ssl.create_default_context()
+    if sys.platform == 'darwin':
+        try:
+            import certifi
+            context.load_verify_locations(certifi.where())
+        except (ImportError, OSError):
+            pass
+    return context
 
 
 def document_title(client, transcript, source_date):
@@ -125,7 +139,7 @@ class McpClient:
         self.protocol = '2025-03-26'
         self.can_publish = False
         self.tools = set()
-        self.opener = urllib.request.build_opener(NoRedirect)
+        self.opener = urllib.request.build_opener(NoRedirect, urllib.request.HTTPSHandler(context=tls_context()))
 
     def request(self, method, params=None, notification=False):
         self.counter += 1
@@ -156,6 +170,10 @@ class McpClient:
             raise MemoryError('Sera returned an unreadable MCP response.') from None
         except MemoryError:
             raise
+        except urllib.error.URLError as error:
+            if isinstance(error.reason, ssl.SSLCertVerificationError):
+                raise MemoryError("Sera's security certificate could not be verified on this computer. Update Sera Relay.") from None
+            raise MemoryError('Sera could not be reached. Check the MCP URL and your internet connection.') from None
         except Exception:
             raise MemoryError('Sera did not confirm the request. Check the connection.') from None
         if notification:

@@ -115,13 +115,22 @@ class AutoApp:
         self.poll_job = root.after(100, self.poll)
         threading.Thread(target=self.process_notes, daemon=True).start()
         threading.Thread(target=self.start_receiver, daemon=True).start()
-        if inline:
+        # On a Mac the app has no other window until WhatsApp connects, so this one stays up with the QR code and status.
+        if inline and not IS_MAC:
             root.withdraw()
 
     def report(self, text):
         self.connection.set(text)
         # Diagnostic state excludes QR codes, session credentials, and message content.
-        (self.inbox.home / "state.json").write_text(json.dumps({"connection": text, "model_ready": self.model is not None, "inline": self.inline}), encoding="utf-8")
+        (self.inbox.home / "state.json").write_text(json.dumps({"connection": text, "model_ready": self.model is not None, "inline": self.inline,
+                                                                "window": self.root.state()}), encoding="utf-8")
+
+    def show(self):
+        """Dock icon clicked: bring WhatsApp forward once connected, otherwise this status window."""
+        if self.inline and self.connection.get().startswith('Connected') and focus_running_window():
+            return
+        self.root.deiconify()
+        self.root.lift()
 
     def start_receiver(self):
         with self.receiver_lock:
@@ -612,6 +621,9 @@ class AutoApp:
                 self.qr_label.configure(image="")
                 self.qr_image = None
                 self.report("Connected. Listening for new received voice notes.")
+                if self.inline and IS_MAC:
+                    self.root.withdraw()
+                    focus_running_window()
                 self.reset_button.pack_forget()
                 self.reconnect_button.configure(state="normal")
                 self.inline_states()
@@ -624,6 +636,9 @@ class AutoApp:
                             break
             elif kind == "status":
                 self.report(event["status"])
+                # A status the person must act on is useless in a hidden window.
+                if self.inline and (event.get("detail") or "Reconnect and" in event["status"] or "Select Reconnect" in event["status"]):
+                    self.root.deiconify()
                 if event.get("detail"):
                     self.last_receiver_error = event["status"]
                     (self.inbox.home / 'receiver-error.txt').write_text(event['detail'], encoding='utf-8')
@@ -720,6 +735,7 @@ def main():
     if IS_MAC:
         # Cmd+Q and the Dock's Quit close the receiver cleanly instead of killing it.
         root.createcommand('tk::mac::Quit', application.close)
+        root.createcommand('tk::mac::ReopenApplication', application.show)
     try:
         root.mainloop()
     finally:

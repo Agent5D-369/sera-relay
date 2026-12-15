@@ -9,6 +9,26 @@ import platform_support
 from sera_memory import SeraMemory, MemoryError, NotWritten, protect, McpClient, validate_endpoint, read_mcp_response, document_title
 
 
+class TlsTests(unittest.TestCase):
+    def test_mac_trusts_certifi_roots(self):
+        import certifi, ssl, sera_memory
+        calls = []
+        real = ssl.SSLContext.load_verify_locations
+        with patch('sera_memory.sys.platform', 'darwin'),              patch.object(ssl.SSLContext, 'load_verify_locations', lambda self, cafile=None, *a, **k: calls.append(cafile) or real(self, cafile, *a, **k)):
+            sera_memory.tls_context()
+        self.assertIn(certifi.where(), calls)
+
+    def test_certificate_failure_names_the_cause(self):
+        import ssl, urllib.error
+        class Opener:
+            def open(self, request, timeout):
+                raise urllib.error.URLError(ssl.SSLCertVerificationError('unable to get local issuer certificate'))
+        client = McpClient('https://example.com/mcp', 'synthetic')
+        client.opener = Opener()
+        with self.assertRaisesRegex(MemoryError, 'certificate'):
+            client.request('initialize', {})
+
+
 class StreamDeadlineTests(unittest.TestCase):
     def test_analysis_result_can_arrive_after_old_ninety_second_limit(self):
         response = io.BytesIO(b'data: {"id":1,"result":{}}\n\n')
