@@ -28,7 +28,14 @@ const browser = (process.platform === 'darwin' ? [
   path.join(process.env['PROGRAMFILES(X86)'] || '', 'Microsoft/Edge/Application/msedge.exe'),
   path.join(process.env.LOCALAPPDATA || '', 'Google/Chrome/Application/chrome.exe'),
 ]).find(file => fs.existsSync(file));
-if (!browser) throw new Error('Install Chrome or Edge to connect WhatsApp.');
+if (!browser) {
+  // Shown in the app window, which would otherwise only say the receiver stopped.
+  const where = process.platform === 'darwin' ? 'Install Google Chrome from google.com/chrome and drag it to Applications' : 'Install Google Chrome from google.com/chrome';
+  emit({ type: 'status', status: where + ', then select Reconnect. Sera Relay uses it to show WhatsApp.', detail: 'No Chrome or Edge found.' });
+  // stdout to a pipe can be asynchronous on macOS: exit only after the message is written.
+  process.stdout.write('', () => process.exit(1));
+  return;
+}
 const client = new Client({
   authStrategy: new LocalAuth({ clientId: 'voice-transcriber', dataPath: path.join(home, 'auth') }),
   userAgent: false,

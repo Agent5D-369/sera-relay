@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0-beta.7
+
+- Without Google Chrome or Microsoft Edge, the app window now says to install Chrome and select Reconnect, instead of "Receiver stopped".
+
 ## 2.3.0-beta.6
 
 - Intel Macs are supported. The one-line installer picks the right version for your Mac on its own. The Intel version uses an older speech engine build (PyTorch 2.2.2, the last one made for Intel Macs), so transcribing can be slower.
