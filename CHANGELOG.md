@@ -4,7 +4,8 @@
 
 - Mac: **Connect Sera** works again. The Mac app could not verify Sera's security certificate, so every check ended with "Sera did not confirm the request. Check the connection." even with the right URL and token. The app now carries its own list of trusted certificates. Windows was not affected.
 - Clearer Sera connection errors: a certificate problem and an unreachable server now each say what went wrong.
-- The Mac release test now proves the app can open a secure connection on a Mac without the build machine's certificate files.
+- Mac: Sera Relay shows its window, with the QR code and status, until WhatsApp is connected. Before, the app could open with no window at all, only a menu bar, when WhatsApp's window did not come up or hit an error. Clicking the Dock icon now always brings back a window, and errors that need Reconnect show the window on every computer.
+- The Mac release test now opens the installed app like a person would and checks that a window with the WhatsApp QR code appears, and that the app can open a secure connection without the build machine's certificate files.
 
 ## 2.3.0-beta.4
 

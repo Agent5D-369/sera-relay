@@ -12,6 +12,7 @@ Chrome or Edge is required. Nothing else: FFmpeg is no longer needed. Updating k
 ## New in this release
 
 - **Mac: Connect Sera works.** The Mac app could not verify Sera's security certificate, so **Save and check connection** always said "Sera did not confirm the request. Check the connection.", even with the right URL and token. The app now carries its own list of trusted certificates. To fix it, install this version over the old one. Your WhatsApp link and transcripts are kept. Windows was not affected.
+- **Mac: no more blank start.** Sera Relay shows its window, with the QR code and status, until WhatsApp is connected. Before, it could open with only a menu bar and no window. Clicking the Dock icon now always brings a window back.
 - Clearer Sera connection errors: a certificate problem and an unreachable server now each say what went wrong.
 
 ## From 2.3.0-beta.4
