@@ -125,7 +125,9 @@ jobs:
           if [ -n "$SUFFIX" ]; then
             grep -v '^numpy' requirements.txt > intel-requirements.txt
             python -m pip install torch==2.2.2 numpy==1.26.4
-            python -m pip install -r intel-requirements.txt pyinstaller==6.19.0 numpy==1.26.4
+            # Newer numba/llvmlite publish no Intel Mac wheels and fail to build from source.
+            python -m pip install --only-binary=:all: numba==0.62.1 llvmlite==0.45.1 numpy==1.26.4
+            python -m pip install -r intel-requirements.txt pyinstaller==6.19.0 numpy==1.26.4 numba==0.62.1 llvmlite==0.45.1
           else
             python -m pip install torch==2.9.1
             python -m pip install -r requirements-build.txt
