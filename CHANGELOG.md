@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.3.0-beta.6
+
+- Intel Macs are supported. The one-line installer picks the right version for your Mac on its own. The Intel version uses an older speech engine build (PyTorch 2.2.2, the last one made for Intel Macs), so transcribing can be slower.
+
 ## 2.3.0-beta.5
 
 - Mac: **Connect Sera** works again. The Mac app could not verify Sera's security certificate, so every check ended with "Sera did not confirm the request. Check the connection." even with the right URL and token. The app now carries its own list of trusted certificates. Windows was not affected.

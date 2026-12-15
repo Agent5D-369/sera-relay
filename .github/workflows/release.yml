@@ -90,23 +90,48 @@ jobs:
           retention-days: 7
 
   macos:
-    name: macOS app (Apple Silicon)
-    runs-on: macos-15
+    name: macOS app (${{ matrix.label }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Apple Silicon
+            runner: macos-15
+            python: '3.13'
+            artifact: macos
+            suffix: ''
+          # PyTorch stopped publishing Intel Mac builds after 2.2.2, which needs Python 3.12 and NumPy 1.
+          - label: Intel
+            runner: macos-15-intel
+            python: '3.12'
+            artifact: macos-intel
+            suffix: '-Intel'
     permissions:
       contents: read
+    env:
+      SUFFIX: ${{ matrix.suffix }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          python-version: '3.13'
+          python-version: ${{ matrix.python }}
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24.13.0'
       - name: Install build dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install torch==2.9.1
-          python -m pip install -r requirements-build.txt
+          if [ -n "$SUFFIX" ]; then
+            grep -v '^numpy' requirements.txt > intel-requirements.txt
+            python -m pip install torch==2.2.2 numpy==1.26.4
+            # Newer numba/llvmlite publish no Intel Mac wheels and fail to build from source.
+            python -m pip install --only-binary=:all: numba==0.62.1 llvmlite==0.45.1 numpy==1.26.4
+            python -m pip install -r intel-requirements.txt pyinstaller==6.19.0 numpy==1.26.4 numba==0.62.1 llvmlite==0.45.1
+          else
+            python -m pip install torch==2.9.1
+            python -m pip install -r requirements-build.txt
+          fi
       - name: Install receiver dependencies
         working-directory: receiver
         run: npm ci --ignore-scripts
@@ -115,14 +140,20 @@ jobs:
       - name: Run tests
         run: python -m unittest discover -s tests -v
       - name: Build app, DMG, and ZIP
-        run: PYTHON=python bash build-macos.sh
+        run: |
+          PYTHON=python bash build-macos.sh
+          if [ -n "$SUFFIX" ]; then
+            mv dist/SeraRelay-macOS.zip "dist/SeraRelay-macOS$SUFFIX.zip"
+            mv dist/SeraRelay-macOS.dmg "dist/SeraRelay-macOS$SUFFIX.dmg"
+          fi
       - name: Install from the ZIP and smoke-test like a user would
+        timeout-minutes: 30
         run: |
           mkdir -p build
           say -o build/speech.aiff "$SPEECH"
           python tests/make_voice_note.py build/speech.aiff build/note.ogg
           mkdir -p "$HOME/Applications"
-          ditto -x -k dist/SeraRelay-macOS.zip "$HOME/Applications"
+          ditto -x -k "dist/SeraRelay-macOS$SUFFIX.zip" "$HOME/Applications"
           app="$HOME/Applications/Sera Relay.app"
           codesign --verify --deep --strict "$app"
           # Prove voice notes decode with no FFmpeg anywhere on PATH.
@@ -157,15 +188,15 @@ jobs:
           osascript -e 'quit app "Sera Relay"' || true
           sleep 5
           pkill -f "Sera Relay.app/Contents/MacOS/SeraRelay" || true
-          hdiutil attach dist/SeraRelay-macOS.dmg -nobrowse -mountpoint /tmp/sera-dmg
+          hdiutil attach "dist/SeraRelay-macOS$SUFFIX.dmg" -nobrowse -mountpoint /tmp/sera-dmg
           test -d "/tmp/sera-dmg/Sera Relay.app" && test -L /tmp/sera-dmg/Applications
           hdiutil detach /tmp/sera-dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: macos
+          name: ${{ matrix.artifact }}
           path: |
-            dist/SeraRelay-macOS.dmg
-            dist/SeraRelay-macOS.zip
+            dist/SeraRelay-macOS${{ matrix.suffix }}.dmg
+            dist/SeraRelay-macOS${{ matrix.suffix }}.zip
             build/self-test.json
           if-no-files-found: error
           retention-days: 7
@@ -191,13 +222,14 @@ jobs:
             echo "Release $tag already exists. Raise VERSION in platform_support.py first." >&2; exit 1
           fi
           mkdir upload
-          cp artifacts/windows/dist/* artifacts/macos/dist/* upload/
+          cp artifacts/windows/dist/* artifacts/macos/dist/* artifacts/macos-intel/dist/* upload/
           python3 - "$version" <<'EOF'
           import json, os, sys
           info = {'product': 'Sera Relay', 'version': sys.argv[1], 'repository': os.environ['GITHUB_REPOSITORY'],
                   'git_sha': os.environ['GITHUB_SHA'], 'unsigned': True,
                   'windows_self_test': json.load(open('artifacts/windows/build/self-test.json')),
-                  'macos_self_test': json.load(open('artifacts/macos/build/self-test.json'))}
+                  'macos_self_test': json.load(open('artifacts/macos/build/self-test.json')),
+                  'macos_intel_self_test': json.load(open('artifacts/macos-intel/build/self-test.json'))}
           json.dump(info, open('upload/BUILD-INFO.json', 'w'), indent=2)
           EOF
           (cd upload && sha256sum SeraRelay-* > SHA256SUMS.txt && cat SHA256SUMS.txt)

@@ -39,7 +39,7 @@ $env:SERA_RELAY_DIR = 'D:\SeraRelay'; irm https://raw.githubusercontent.com/Agen
 
 Your transcripts and settings stay in your user profile (`.whatsapp-transcriber`), wherever the app is installed.
 
-### Mac with Apple Silicon (M1 or newer)
+### Mac (Apple Silicon or Intel)
 
 The easiest way is one line. Open **Terminal** (press Command + Space, type Terminal, press Return), paste this, and press Return:
 
@@ -55,7 +55,7 @@ Or use the disk image:
 2. Open Sera Relay. macOS says it cannot verify the developer. Select **Done**.
 3. Open **System Settings > Privacy & Security**, scroll down, and select **Open Anyway** next to Sera Relay, then confirm (with your Mac password if asked). After that it opens normally.
 
-Intel Macs are not supported yet.
+Intel Macs use `SeraRelay-macOS-Intel.dmg`; the one-line installer picks it on its own. Transcribing is slower on Intel.
 
 ### Updating
 

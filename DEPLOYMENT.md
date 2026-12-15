@@ -9,6 +9,7 @@ Each release has four downloads:
 | `SeraRelay-Windows-Setup.exe` | Windows 10 and 11, 64-bit. Per-user install, no administrator rights, Start menu and Desktop shortcuts, uninstaller in Settings > Apps. |
 | `SeraRelay-Windows-x64-portable.zip` | Windows, if you prefer to extract and run `Install.cmd`. Installs to the same folder as Setup. |
 | `SeraRelay-macOS.dmg` | Macs with Apple Silicon. Drag to Applications. |
+| `SeraRelay-macOS-Intel.dmg` | Intel Macs. Drag to Applications. |
 | `SeraRelay-macOS.zip` | Used by the one-line Mac installer (`install.sh`). |
 
 `SHA256SUMS.txt` lists the checksum of every download. The one-line installers (`install.ps1`, `install.sh`) pick the newest release, verify its checksum, install, and open the app. `BUILD-INFO.json` records the commit and the packaged smoke-test result for both platforms.
@@ -40,7 +41,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements-build.txt
 ```
 
-macOS (Terminal, Apple Silicon):
+macOS (Terminal, Apple Silicon or Intel):
 
 ```bash
 python3.13 -m venv .venv

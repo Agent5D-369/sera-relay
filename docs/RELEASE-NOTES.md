@@ -1,15 +1,19 @@
-# Sera Relay 2.3.0-beta.5 for Windows and Mac
+# Sera Relay 2.3.0-beta.6 for Windows and Mac
 
 Read WhatsApp voice notes as text inside WhatsApp, transcribed on your own computer. Optionally publish a reviewed voice note, or a set of written messages, to your Sera workspace with its follow-up tasks in one step.
 
 ## Install
 
 - **Windows 10/11 (64-bit):** download `SeraRelay-Windows-Setup.exe` and open it. If Windows shows "Windows protected your PC", select More info, then Run anyway. Or in PowerShell: `irm https://raw.githubusercontent.com/Agent5D-369/sera-relay/main/install.ps1 | iex`
-- **Mac (Apple Silicon):** in Terminal: `curl -fsSL https://raw.githubusercontent.com/Agent5D-369/sera-relay/main/install.sh | bash`. Or open `SeraRelay-macOS.dmg`, drag to Applications, and approve it once in System Settings > Privacy & Security > Open Anyway.
+- **Mac (Apple Silicon or Intel):** in Terminal: `curl -fsSL https://raw.githubusercontent.com/Agent5D-369/sera-relay/main/install.sh | bash`. Or open `SeraRelay-macOS.dmg` (Apple Silicon) or `SeraRelay-macOS-Intel.dmg` (Intel), drag to Applications, and approve it once in System Settings > Privacy & Security > Open Anyway.
 
 Chrome or Edge is required. Nothing else: FFmpeg is no longer needed. Updating keeps your transcripts, WhatsApp link, and Sera connection.
 
 ## New in this release
+
+- **Intel Macs work.** The one-line installer picks the right version on its own. On Intel, transcribing can be slower.
+
+## From 2.3.0-beta.5
 
 - **Mac: Connect Sera works.** The Mac app could not verify Sera's security certificate, so **Save and check connection** always said "Sera did not confirm the request. Check the connection.", even with the right URL and token. The app now carries its own list of trusted certificates. To fix it, install this version over the old one. Your WhatsApp link and transcripts are kept. Windows was not affected.
 - **Mac: no more blank start.** Sera Relay shows its window, with the QR code and status, until WhatsApp is connected. Before, it could open with only a menu bar and no window. Clicking the Dock icon now always brings a window back.

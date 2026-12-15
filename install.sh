@@ -1,14 +1,14 @@
 #!/bin/bash
-# Sera Relay one-line installer for Macs with Apple Silicon (M1 or newer). Paste into Terminal:
+# Sera Relay one-line installer for Macs (Apple Silicon or Intel). Paste into Terminal:
 #   curl -fsSL https://raw.githubusercontent.com/Agent5D-369/sera-relay/main/install.sh | bash
 # Downloads the newest release, checks its SHA-256, puts Sera Relay in Applications, and opens it.
 set -euo pipefail
 repo="Agent5D-369/sera-relay"
 name="SeraRelay-macOS.zip"
+[ "$(uname -m)" = "x86_64" ] && name="SeraRelay-macOS-Intel.zip"
 
 fail() { echo "Sera Relay: $*" >&2; exit 1; }
 [ "$(uname -s)" = "Darwin" ] || fail "this installer is for macOS. On Windows, see https://github.com/$repo#install"
-[ "$(uname -m)" = "arm64" ] || fail "the Mac version needs Apple Silicon (M1 or newer). Intel Macs are not supported yet."
 
 echo "Finding the newest Sera Relay release..."
 url="$(curl -fsSL -H 'User-Agent: sera-relay-installer' "https://api.github.com/repos/$repo/releases?per_page=10" \
