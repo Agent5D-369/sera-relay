@@ -47,6 +47,10 @@ def self_test():
 
 
 if __name__ == '__main__':
+    # A library that starts a worker process re-runs this executable. Without this the worker would
+    # open a second copy of the app (WhatsApp included) and the caller would wait on it forever.
+    import multiprocessing
+    multiprocessing.freeze_support()
     setup_runtime()
     if '--self-test' in sys.argv:
         try: self_test()

@@ -147,6 +147,7 @@ jobs:
             mv dist/SeraRelay-macOS.dmg "dist/SeraRelay-macOS$SUFFIX.dmg"
           fi
       - name: Install from the ZIP and smoke-test like a user would
+        timeout-minutes: 30
         run: |
           mkdir -p build
           say -o build/speech.aiff "$SPEECH"
