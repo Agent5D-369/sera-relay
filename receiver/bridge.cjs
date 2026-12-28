@@ -9,7 +9,7 @@ const { TextCapture, InboxWatch } = require('./text.cjs');
 const { installCompatibility } = require('./compat.cjs');
 const { installInline } = require('./inline.cjs');
 const { showWindow } = require('./window.cjs');
-const { startExternal } = require('./external.cjs');
+const { startExternal, allowedLink } = require('./external.cjs');
 const { quietLaunch } = require('./launch.cjs');
 // Removes Chrome's unsupported-flag warning bar from the WhatsApp window.
 quietLaunch();
@@ -154,6 +154,7 @@ client.on('ready', async () => {
       }
       await installInline(client, emit, url=>external.open(url), ids => text.capture(ids));
       await showWindow(client.pupBrowser);
+      routePopups(client);
       client.pupBrowser.once('disconnected', () => { emit({ type: 'window_closed' }); void shutdown(); });
     }
     emit({ type: 'ready' });
@@ -165,6 +166,26 @@ client.on('auth_failure', () => emit({ type: 'status', status: 'Linking failed. 
 client.on('disconnected', () => emit({ type: 'status', status: 'WhatsApp disconnected. Select Reconnect.' }));
 client.on('message', message => { void incoming.receive(message); });
 client.on('message_create', message => { if (message.fromMe) void incoming.receive(message); inbox.consider(message); });
+
+// Backstop for links the page opens itself (window.open, link previews): a new tab in this
+// browser is not signed in to anything, so close it and open the link in the person's own browser.
+let routingPopups = false;
+function routePopups(client) {
+  if (routingPopups) return;
+  routingPopups = true;
+  client.pupBrowser.on('targetcreated', async target => {
+    try {
+      if (closing || target.type() !== 'page') return;
+      let url = target.url();
+      for (let i = 0; i < 30 && (!url || url === 'about:blank'); i++) { await new Promise(resolve => setTimeout(resolve, 100)); url = target.url(); }
+      if (!external || !allowedLink(url)) return;
+      const page = await target.page();
+      if (!page || page === client.pupPage) return;
+      await page.close();
+      await external.open(url);
+    } catch { /* The tab may already be gone. */ }
+  });
+}
 
 let closing = false;
 async function shutdown() {

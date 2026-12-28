@@ -5,6 +5,14 @@ function allowedRecord(url) {
   try { const u = new URL(url); return u.protocol === 'https:' && ['notion.so','www.notion.so','app.notion.com'].includes(u.hostname) && !u.username && !u.password; }
   catch { return false; }
 }
+// Any ordinary web link may leave the WhatsApp window. WhatsApp's own links stay inside it.
+function allowedLink(url) {
+  try {
+    const u = new URL(url);
+    return ['https:', 'http:'].includes(u.protocol) && !u.username && !u.password && url.length <= 4096
+      && !/(^|\.)(whatsapp\.com|whatsapp\.net|wa\.me)$/.test(u.hostname);
+  } catch { return false; }
+}
 // Keep the exact native window, rather than guessing a profile from chrome.exe.
 // Multiple signed-in profiles can share one Chrome browser process.
 function startExternal(excludedPid) {
@@ -56,14 +64,15 @@ public static class RecordBrowser {
   for(int i=0;i<20;i++){if(GetForegroundWindow()==h)return true;Thread.Sleep(50);}
   return false;
  }
- public static bool Open(string url) {
-  var h=new IntPtr(Interlocked.Read(ref last));if(!Eligible(h))return false;
-  if(!Focus(h))return false;
-  if(!Send(new[]{Key(0x11,0,0),Key(0x54,0,0),Key(0x54,0,2),Key(0x11,0,2)}))return false;
-  Thread.Sleep(150);if(GetForegroundWindow()!=h)return false;
+ // 0: no signed-in browser window seen yet, 1: opened there, 2: found it but could not open.
+ public static int Open(string url) {
+  var h=new IntPtr(Interlocked.Read(ref last));if(!Eligible(h))return 0;
+  if(!Focus(h))return 2;
+  if(!Send(new[]{Key(0x11,0,0),Key(0x54,0,0),Key(0x54,0,2),Key(0x11,0,2)}))return 2;
+  Thread.Sleep(150);if(GetForegroundWindow()!=h)return 2;
   var keys=new INPUT[url.Length*2];for(int i=0;i<url.Length;i++){keys[i*2]=Key(0,url[i],4);keys[i*2+1]=Key(0,url[i],6);}
-  if(!Send(keys))return false;
-  return Send(new[]{Key(0x0D,0,0),Key(0x0D,0,2)});
+  if(!Send(keys))return 2;
+  return Send(new[]{Key(0x0D,0,0),Key(0x0D,0,2)})?1:2;
  }
 }
 '@
@@ -73,8 +82,11 @@ while ($null -ne ($recordLine = [Console]::ReadLine())) {
  try {
   $recordUrl = $recordLine | ConvertFrom-Json
   $recordUri = [Uri]$recordUrl
-  if ($recordUri.Scheme -ne 'https' -or $recordUri.Host -notin @('notion.so','www.notion.so','app.notion.com') -or $recordUri.UserInfo) { throw 'Invalid record link' }
-  if ([RecordBrowser]::Open($recordUrl)) { [Console]::Out.WriteLine('opened') } else { [Console]::Out.WriteLine('unavailable') }
+  if ($recordUri.Scheme -notin @('https','http') -or $recordUri.UserInfo -or $recordUri.Host -match '(^|\.)(whatsapp\.com|whatsapp\.net|wa\.me)$') { throw 'Invalid link' }
+  $recordResult = [RecordBrowser]::Open($recordUrl)
+  # No Chrome or Edge window used yet this session: hand the link to the default browser, which opens it in its last-used profile.
+  if ($recordResult -eq 0) { Start-Process $recordUri.AbsoluteUri; $recordResult = 1 }
+  if ($recordResult -eq 1) { [Console]::Out.WriteLine('opened') } else { [Console]::Out.WriteLine('unavailable') }
  } catch { [Console]::Out.WriteLine('unavailable') }
 }
 `;
@@ -86,7 +98,7 @@ while ($null -ne ($recordLine = [Console]::ReadLine())) {
   child.on('exit',()=>{readyResolve();if(pending){pending(false);pending=null;}});
   return {
     async open(url) {
-      if (!allowedRecord(url) || pending) return false;
+      if (!allowedLink(url) || pending) return false;
       await Promise.race([ready,new Promise(resolve=>setTimeout(resolve,15000))]);
       if(pending || child.exitCode!==null || !child.stdin.writable)return false;
       return new Promise(resolve=>{const timer=setTimeout(()=>{if(pending){pending=null;resolve(false);}},5000);pending=value=>{clearTimeout(timer);resolve(value);};child.stdin.write(JSON.stringify(url)+'\n');});
@@ -98,7 +110,7 @@ while ($null -ne ($recordLine = [Console]::ReadLine())) {
 function startMacExternal() {
   return {
     async open(url) {
-      if (!allowedRecord(url)) return false;
+      if (!allowedLink(url)) return false;
       return new Promise(resolve => {
         const child = spawn('/usr/bin/open', [url], { stdio: 'ignore' });
         child.on('error', () => resolve(false));
@@ -108,4 +120,4 @@ function startMacExternal() {
     close() {},
   };
 }
-module.exports = { allowedRecord, startExternal };
+module.exports = { allowedRecord, allowedLink, startExternal };

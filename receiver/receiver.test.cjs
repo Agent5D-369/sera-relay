@@ -48,6 +48,12 @@ test('failed download is visible and a later retry succeeds', async () => {
 });
 
 
+test('any web link may open in the signed-in browser, except WhatsApp links and unsafe ones', () => {
+  const { allowedLink } = require('./external.cjs');
+  for (const url of ['https://app.notion.com/p/test','https://docs.google.com/document/d/x/edit','http://example.com/a?b=c']) assert.equal(allowedLink(url), true, url);
+  for (const url of ['https://web.whatsapp.com/','https://wa.me/123','https://chat.whatsapp.com/abc','javascript:alert(1)','file:///etc/passwd','https://user:pw@example.com/','mailto:a@b.c']) assert.equal(allowedLink(url), false, url);
+});
+
 test('record links allow only HTTPS Notion hosts without embedded credentials', () => {
   const { allowedRecord } = require('./external.cjs');
   assert.equal(allowedRecord('https://www.notion.so/test'), true);
