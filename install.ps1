@@ -12,8 +12,9 @@ $name = 'SeraRelay-Windows-Setup.exe'
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'Sera Relay needs 64-bit Windows 10 or 11.' }
 Write-Host 'Finding the newest Sera Relay release...'
 $headers = @{ 'User-Agent' = 'sera-relay-installer'; 'Accept' = 'application/vnd.github+json' }
-$release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases?per_page=10" -Headers $headers |
-  Where-Object { $_.assets.name -contains $name } | Select-Object -First 1
+# Store the list first: piping Invoke-RestMethod directly passes the whole JSON array as one object.
+$releases = Invoke-RestMethod "https://api.github.com/repos/$repo/releases?per_page=10" -Headers $headers
+$release = $releases | Where-Object { $_.assets.name -contains $name } | Select-Object -First 1
 if (-not $release) { throw "No release with $name yet. See https://github.com/$repo/releases" }
 $asset = $release.assets | Where-Object name -eq $name
 $sums = $release.assets | Where-Object name -eq 'SHA256SUMS.txt'
