@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0-beta.8
+
+- Links open in your own signed-in browser. Any web link in a chat or a Sera panel opens in the Chrome or Edge window you used last (on Windows), or your default browser (on Mac), instead of a new, signed-out window. WhatsApp's own links still open inside WhatsApp.
+- Sera links on app.notion.com now show and open like notion.so links.
+
 ## 2.3.0-beta.7
 
 - Without Google Chrome or Microsoft Edge, the app window now says to install Chrome and select Reconnect, instead of "Receiver stopped".

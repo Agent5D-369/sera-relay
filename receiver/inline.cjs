@@ -3,11 +3,16 @@ const { installReviewUI } = require('./review-ui.cjs');
 function installPageInline() {
   if (window.VoiceTranscriber) return;
   const recordClick = async event => {
-    const a = event.target.closest('a');
-    if (!a || !a.closest('.voice-transcriber,.voice-review') || !/^https:\/\/(www\.)?notion\.so\//.test(a.href)) return;
+    // Every web link, in chats or in Sera panels, opens in the person's own signed-in browser,
+    // not in this WhatsApp window's browser. WhatsApp's own links keep working here.
+    const a = event.target.closest('a[href]');
+    if (!a || !window.onOpenRecord || event.button !== 0) return;
+    let url; try { url = new URL(a.href); } catch { return; }
+    if (!/^https?:$/.test(url.protocol) || /(^|\.)(whatsapp\.com|whatsapp\.net|wa\.me)$/.test(url.hostname)) return;
     event.preventDefault(); event.stopPropagation();
-    try { if (await window.onOpenRecord?.(a.href)) return; } catch {}
-    const old = a.textContent; a.textContent = 'Focus your signed-in Chrome or Edge window, then retry';
+    try { if (await window.onOpenRecord(a.href)) return; } catch {}
+    if (!a.closest('.voice-transcriber,.voice-review')) return void window.open(a.href, '_blank', 'noopener');
+    const old = a.textContent; a.textContent = 'Could not open your browser. Try again';
     setTimeout(() => { if (a.isConnected) a.textContent = old; }, 5000);
   };
   document.addEventListener('click', recordClick, true);
@@ -128,11 +133,11 @@ function installPageInline() {
       const note = document.createElement('small');
       note.textContent = memory.error || (memory.status === 'ready' ? 'Sends this transcript and its source details to your Sera workspace.' : '');
       panel.appendChild(note);
-      if (memory.url && /^https:\/\/(www\.)?notion\.so\//.test(memory.url)) {
+      if (memory.url && /^https:\/\/((www\.)?notion\.so|app\.notion\.com)\//.test(memory.url)) {
         const link = document.createElement('a'); link.href = memory.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
         link.textContent = 'Open saved memory'; link.style.color = 'var(--vt-accent)'; panel.appendChild(link);
       }
-      if (memory.analysis_url && memory.analysis_url !== memory.url && /^https:\/\/(www\.)?notion\.so\//.test(memory.analysis_url)) {
+      if (memory.analysis_url && memory.analysis_url !== memory.url && /^https:\/\/((www\.)?notion\.so|app\.notion\.com)\//.test(memory.analysis_url)) {
         const link = document.createElement('a'); link.href = memory.analysis_url; link.target = '_blank'; link.rel = 'noopener noreferrer';
         link.textContent = 'Open saved breakdown'; link.style.color = 'var(--vt-accent)'; link.style.marginLeft = '10px'; panel.appendChild(link);
       }
@@ -143,7 +148,7 @@ function installPageInline() {
         response.append(title, message);
         const records = [{title: 'Open memory: ' + memory.draft.title, url: memory.draft.url}, ...(memory.draft.tasks || []).map(t => ({title: 'Open task: ' + t.title, url: t.url}))];
         for (const record of records) {
-          if (!/^https:\/\/(www\.)?notion\.so\/[a-zA-Z0-9\-/]+$/.test(record.url || '')) continue;
+          if (!/^https:\/\/((www\.)?notion\.so|app\.notion\.com)\/[a-zA-Z0-9\-/]+$/.test(record.url || '')) continue;
           const a = document.createElement('a'); a.textContent = record.title; a.href = record.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'block'; a.style.color = 'var(--vt-accent)'; response.append(a);
         }
         panel.append(response);

@@ -1,4 +1,4 @@
-# Sera Relay 2.3.0-beta.7 for Windows and Mac
+# Sera Relay 2.3.0-beta.8 for Windows and Mac
 
 Read WhatsApp voice notes as text inside WhatsApp, transcribed on your own computer. Optionally publish a reviewed voice note, or a set of written messages, to your Sera workspace with its follow-up tasks in one step.
 
@@ -10,6 +10,11 @@ Read WhatsApp voice notes as text inside WhatsApp, transcribed on your own compu
 Chrome or Edge is required. Nothing else: FFmpeg is no longer needed. Updating keeps your transcripts, WhatsApp link, and Sera connection.
 
 ## New in this release
+
+- **Links open where you're signed in.** Click any link in a chat or a Sera panel and it opens in the Chrome or Edge window you used last (Windows) or your default browser (Mac), not a signed-out window. WhatsApp's own links still open inside WhatsApp.
+- Sera links on app.notion.com now show and open like notion.so links.
+
+## From 2.3.0-beta.7
 
 - **Clear message when Chrome is missing.** The window says to install Google Chrome and select Reconnect, instead of "Receiver stopped".
 
