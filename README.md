@@ -47,15 +47,15 @@ The easiest way is one line. Open **Terminal** (press Command + Space, type Term
 curl -fsSL https://raw.githubusercontent.com/Agent5D-369/sera-relay/main/install.sh | bash
 ```
 
-It downloads Sera Relay, checks the download, puts it in Applications, and opens it.
+It downloads Sera Relay, checks the download, puts it in Applications, and opens it. This way also skips the macOS security step below.
 
-Or use the disk image:
+Or use the disk image. Sera Relay is not signed with an Apple developer certificate, and won't be, so the first time you open it this way macOS asks you to confirm it once:
 
-1. Download **[SeraRelay-macOS.dmg](https://github.com/Agent5D-369/sera-relay/releases/latest/download/SeraRelay-macOS.dmg)**, open it, and drag **Sera Relay** to **Applications**.
+1. Download **[SeraRelay-macOS.dmg](https://github.com/Agent5D-369/sera-relay/releases/latest/download/SeraRelay-macOS.dmg)** (Apple chip) or **[SeraRelay-macOS-Intel.dmg](https://github.com/Agent5D-369/sera-relay/releases/latest/download/SeraRelay-macOS-Intel.dmg)** (Intel), open it, and drag **Sera Relay** to **Applications**.
 2. Open Sera Relay. macOS says it cannot verify the developer. Select **Done**.
 3. Open **System Settings > Privacy & Security**, scroll down, and select **Open Anyway** next to Sera Relay, then confirm (with your Mac password if asked). After that it opens normally.
 
-Intel Macs use `SeraRelay-macOS-Intel.dmg`; the one-line installer picks it on its own. Transcribing is slower on Intel.
+The one-line installer picks the Intel version on its own. Transcribing is slower on Intel.
 
 ### Updating
 

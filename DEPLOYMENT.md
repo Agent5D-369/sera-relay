@@ -14,7 +14,7 @@ Each release has four downloads:
 
 `SHA256SUMS.txt` lists the checksum of every download. The one-line installers (`install.ps1`, `install.sh`) pick the newest release, verify its checksum, install, and open the app. `BUILD-INFO.json` records the commit and the packaged smoke-test result for both platforms.
 
-Releases are not code-signed. Windows SmartScreen and macOS Gatekeeper ask for a one-time confirmation; the README shows the exact steps.
+Releases are not code-signed, and there is no plan to sign them. Windows SmartScreen and macOS Gatekeeper ask for a one-time confirmation; the README shows the exact steps. On a Mac the one-line installer avoids the Gatekeeper step, because files downloaded by `curl` are not quarantined.
 
 Node.js, the Whisper `small` model, and the audio decoder (libsndfile with Ogg Opus) are bundled. Chrome or Edge must already be installed. FFmpeg is not needed. If FFmpeg is on `PATH`, or `VOICE_FFMPEG` points to it, it is used only for audio formats the bundled decoder cannot read.
 
